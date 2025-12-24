@@ -1,65 +1,61 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // DOM Elemanlarını Seçme (const kullanımı)
-    const mobileMenuBtn = document.getElementById('mobile-menu');
-    const navList = document.querySelector('.nav-list');
-    const navLinks = document.querySelectorAll('.nav-link');
+    
+    /* --- 1. MOBİL MENÜ KONTROLÜ --- */
+    const hamburger = document.querySelector('.hamburger');
+    const navLinks = document.querySelector('.nav-links');
+    const links = document.querySelectorAll('.nav-links li');
 
-    // 1. Mobil Menü Aç/Kapa Fonksiyonu
-    const toggleMenu = () => {
-        mobileMenuBtn.classList.toggle('active');
-        navList.classList.toggle('active');
+    // Hamburger ikonuna tıklandığında menüyü aç/kapat
+    hamburger.addEventListener('click', () => {
+        // 'active' sınıfını ekleyip çıkararak CSS'teki görünümü tetikler
+        navLinks.classList.toggle('active');
         
-        // Erişilebilirlik (ARIA) güncellemesi
-        const isActive = navList.classList.contains('active');
-        mobileMenuBtn.setAttribute('aria-expanded', isActive);
-    };
+        // İkona animasyon eklemek istersen (isteğe bağlı ikon değişimi)
+        hamburger.classList.toggle('toggle');
+    });
 
-    // Event Listener Ekleme
-    mobileMenuBtn.addEventListener('click', toggleMenu);
+    /* --- 2. MENÜ LİNKLERİNE TIKLANINCA KAPANMA --- */
+    // Kullanıcı mobilde bir linke tıkladığında menü otomatik kapansın
+    const navItems = document.querySelectorAll('.nav-links a');
 
-    // 2. Linke tıklandığında menüyü kapat (UX İyileştirmesi)
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (navList.classList.contains('active')) {
-                toggleMenu();
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            // Eğer menü açıksa kapat
+            if (navLinks.classList.contains('active')) {
+                navLinks.classList.remove('active');
             }
         });
     });
 
-    // 3. Scroll Efekti (Header gölgesi)
-    const header = document.querySelector('.header');
-    
+    /* --- 3. FORM GÖNDERİMİ (SİMÜLASYON) --- */
+    // Backend olmadığı için formun gönderildiğini simüle ediyoruz.
+    const contactForm = document.getElementById('contact-form');
+
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault(); // Sayfanın yenilenmesini engelle
+
+            // Form verilerini al (İleride backend'e göndermek için)
+            const name = document.getElementById('name').value;
+            
+            // Kullanıcıya geri bildirim ver
+            alert(`Teşekkürler Sayın ${name}, mesajınız bize ulaştı. En kısa sürede dönüş yapacağız.`);
+            
+            // Formu temizle
+            contactForm.reset();
+        });
+    }
+
+    /* --- 4. SCROLL EFEKTLERİ (OPSİYONEL) --- */
+    // Sayfa aşağı kaydırıldığında navbar'a gölge ekleme
+    const navbar = document.querySelector('.navbar');
+
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
-            header.style.boxShadow = "0 2px 10px rgba(0,0,0,0.1)";
+            navbar.style.boxShadow = "0 4px 6px -1px rgba(0,0,0,0.1)";
         } else {
-            header.style.boxShadow = "none";
+            navbar.style.boxShadow = "0 2px 10px rgba(0,0,0,0.1)"; // Varsayılan gölge
         }
     });
 
-    // 4. Basit Görünme Animasyonu (Intersection Observer API - Modern Yöntem)
-    const observerOptions = {
-        threshold: 0.1
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = "1";
-                entry.target.style.transform = "translateY(0)";
-                observer.unobserve(entry.target); // Bir kere çalışsın
-            }
-        });
-    }, observerOptions);
-
-    // Animasyon uygulanacak elemanlar
-    const animatedElements = document.querySelectorAll('.card, .hero-text, .about-text');
-    
-    // Başlangıç stillerini JS ile atayalım (CSS'i kirletmemek için)
-    animatedElements.forEach(el => {
-        el.style.opacity = "0";
-        el.style.transform = "translateY(20px)";
-        el.style.transition = "opacity 0.6s ease-out, transform 0.6s ease-out";
-        observer.observe(el);
-    });
 });
